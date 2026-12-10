@@ -23,7 +23,8 @@ JanSahyog/JSBackend/.idea/
 JanSahyog/JSBackend/*.iml
 JanSahyog/JSBackend/images/
 JanSahyog/JSBackend/uploads/
-
+JanSahyog/uploads/industry-images
+JSBackend/uploads/problem-images
 # Environment files
 JanSahyog/JSBackend/.env
 JanSahyog/JSBackend/application-local.properties

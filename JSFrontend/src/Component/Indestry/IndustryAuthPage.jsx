@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import bg from './assests/bg.png';
 import logo from './assests/logo.svg';
-import { registerOrganization, loginOrganization } from './Config/PublicApi';
+import { registerOrganization, loginOrganization } from './Config/publicApi';
 
 const emptyForm = {
     companyName: '',
