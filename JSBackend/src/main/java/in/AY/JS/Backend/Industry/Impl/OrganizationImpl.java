@@ -130,6 +130,7 @@ public class OrganizationImpl implements OrganizationService
 				.map(assignment -> {
 					ProblemDto dto = toProblemDto(assignment.getProblem());
 					dto.setOrganizationWorkId(assignment.getId());
+					dto.setCompleted(assignment.isCompleted());
 					return dto;
 				})
 				.collect(Collectors.toList());
@@ -260,5 +261,18 @@ public class OrganizationImpl implements OrganizationService
 				.collect(Collectors.toList()));
 
 		return details;
+	}
+
+	@Transactional
+	@Override
+	public void markAssignmentCompleted(Long organizationWorkId) {
+		OrganizationWork orgWork = owr.findById(organizationWorkId)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						"OrganizationWork",
+						"id",
+						String.valueOf(organizationWorkId)));
+
+		orgWork.setCompleted(true);
+		owr.save(orgWork);
 	}
 }

@@ -20,6 +20,16 @@ export const getAllProjects = (organizationId) => {
     return httpClient.get(`/industry/organization/${organizationId}/projects`);
 }
 
+export const getAssignmentDetails = (organizationWorkId) => {
+    return httpClient.get(
+        `/industry/organization/assignments/${encodeURIComponent(organizationWorkId)}`
+    );
+}
+
+export const getOrganizationImageUrl = (imageName) => {
+    return `${httpClient.defaults.baseURL}/industry/organization/images/${encodeURIComponent(imageName)}`;
+}
+
 export const addAssignmentImages = (organizationWorkId, file) => {
     const formData = new FormData();
     formData.append("file", file);

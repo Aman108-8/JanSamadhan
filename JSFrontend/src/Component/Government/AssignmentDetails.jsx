@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import Navitem from './Navitem';
 import {
+  completeAssignment,
   getAllProjectsForGovernment,
   getOrganizationImageUrl,
 } from './Config/PublicApi';
@@ -52,6 +53,7 @@ const AssignmentDetails = () => {
   const [assignment, setAssignment] = useState(null);
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
+  const [completing, setCompleting] = useState(false);
   const [error, setError] = useState('');
   const [showAllImages, setShowAllImages] = useState(false);
   const [showRemarkBox, setShowRemarkBox] = useState(false);
@@ -91,6 +93,7 @@ const AssignmentDetails = () => {
         const fetchedStatus =
           details.status || trackedAssignment.projectStatus || 'In Progress';
         const fetchedAssignment = {
+          organizationWorkId: details.organizationWorkId,
           problemId: details.problemId,
           title: details.title,
           description: details.description,
@@ -144,16 +147,30 @@ const AssignmentDetails = () => {
     ? images
     : images.slice(0, PREVIEW_COUNT);
 
-  const handleMarkCompleted = () => {
-    if (isCompleted) return;
+  const handleMarkCompleted = async () => {
+    if (isCompleted || completing || !assignment?.organizationWorkId) return;
 
     const confirmed = window.confirm(
       'Mark this project as completed? This action updates the project status.'
     );
     if (!confirmed) return;
 
-    // Replace with your API call, for example completeProject(projectId)
-    setStatus('Completed');
+    setCompleting(true);
+    setError('');
+    try {
+      await completeAssignment(assignment.organizationWorkId);
+      setStatus('Completed');
+      setAssignment((current) => ({ ...current, status: 'Completed' }));
+    } catch (completionError) {
+      console.error('Failed to mark assignment as completed:', completionError);
+      setError(
+        completionError?.response?.status
+          ? `Could not mark assignment as completed (status ${completionError.response.status}).`
+          : completionError.message || 'Could not mark assignment as completed.'
+      );
+    } finally {
+      setCompleting(false);
+    }
   };
 
   const handleSaveRemark = () => {
@@ -352,15 +369,19 @@ const AssignmentDetails = () => {
                 <button
                   type="button"
                   onClick={handleMarkCompleted}
-                  disabled={isCompleted}
+                  disabled={isCompleted || completing || loading}
                   className={`flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-md ${
-                    isCompleted
+                    isCompleted || completing || loading
                       ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
                       : 'bg-green-900 hover:bg-green-950 text-white'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  {isCompleted ? 'Completed' : 'Mark as Completed'}
+                  {isCompleted
+                    ? 'Completed'
+                    : completing
+                      ? 'Saving...'
+                      : 'Mark as Completed'}
                 </button>
 
                 <button

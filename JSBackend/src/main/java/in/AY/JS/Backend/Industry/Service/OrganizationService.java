@@ -32,4 +32,6 @@ public interface OrganizationService
 	
 	//get assignmentSubmit
 	OrganizationAssignmentDetailsDto getAssignmentDetails(Long organizationWorkId);
+
+	void markAssignmentCompleted(Long organizationWorkId);
 }

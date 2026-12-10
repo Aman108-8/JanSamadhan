@@ -18,6 +18,7 @@ import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -74,6 +75,13 @@ public class OrganizationAssignmentController
 	public ResponseEntity<OrganizationAssignmentDetailsDto> getAssignmentDetails(
 			@PathVariable Long organizationWorkId) {
 		return ResponseEntity.ok(organizationService.getAssignmentDetails(organizationWorkId));
+	}
+
+	@PutMapping("/assignments/{organizationWorkId}/complete")
+	public ResponseEntity<Void> markAssignmentCompleted(
+			@PathVariable Long organizationWorkId) {
+		organizationService.markAssignmentCompleted(organizationWorkId);
+		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping("/images/{imageName}")

@@ -18,6 +18,7 @@ import IndustryDashboard from './Component/Indestry/IndustryDashboard'
 import Explore from './Component/Indestry/Explore'
 import MyProject from './Component/Indestry/MyProject'
 import UpdateProject from './Component/Indestry/UpdateProject'
+import IndustryAssignmentDetails from './Component/Indestry/AssignmentDetails'
 import IndustryAuthPage from './Component/Indestry/IndustryAuthPage'
 function App() {
   return (
@@ -129,6 +130,11 @@ function App() {
         <Route
           path="/industry/projects/:projectId/update"
           element={<UpdateProject />}
+        />
+
+        <Route
+          path="/industry/projects/:organizationWorkId/details"
+          element={<IndustryAssignmentDetails />}
         />
 
       </Routes>

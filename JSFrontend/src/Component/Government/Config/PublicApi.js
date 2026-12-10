@@ -8,6 +8,12 @@ export const getAllProjectsForGovernment = () => {
     return httpClient.get("/api/problems/government/project-tracking");
 }
 
+export const completeAssignment = (organizationWorkId) => {
+    return httpClient.put(
+        `/industry/organization/assignments/${encodeURIComponent(organizationWorkId)}/complete`
+    );
+}
+
 export const getProblemReportImages = (reportId) => {
     return httpClient.get(`/api/problem-reports/${reportId}/images`);
 };

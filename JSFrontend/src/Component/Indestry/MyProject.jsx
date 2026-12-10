@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -31,9 +31,10 @@ const categoryIcons = {
 
 const statusStyles = {
   Acquired: 'bg-green-50 text-green-700',
+  Completed: 'bg-blue-50 text-blue-700',
 };
 
-const tabs = ['All Projects'];
+const tabs = ['All Projects', 'Completed'];
 
 const formatDate = (value) => {
   if (!value) return 'Not available';
@@ -43,6 +44,7 @@ const formatDate = (value) => {
 
 const toProjectViewModel = (problem, companyName) => ({
   id: problem.id,
+  organizationWorkId: problem.organizationWorkId,
   name: problem.title,
   org: companyName,
   problem: problem.description || 'No description provided.',
@@ -51,7 +53,7 @@ const toProjectViewModel = (problem, companyName) => ({
     typeof problem.category === 'string'
       ? problem.category
       : problem.category?.name || 'Uncategorized',
-  status: 'Acquired',
+  status: problem.completed ? 'Completed' : 'Acquired',
   description: problem.description || 'No description provided.',
   createdAt: formatDate(problem.createdAt),
 });
@@ -90,10 +92,13 @@ const MyProject = () => {
         const assignedProjects = data.map((problem) =>
           toProjectViewModel(problem, organization.companyName || 'Your company')
         );
+        const activeProjects = assignedProjects.filter(
+          (project) => project.status !== 'Completed'
+        );
         if (!cancelled) {
           setCompanyName(organization.companyName || 'Industry Partner');
           setProjects(assignedProjects);
-          setSelected(assignedProjects[0] || null);
+          setSelected(activeProjects[0] || null);
         }
       } catch (error) {
         if (!cancelled) {
@@ -117,8 +122,22 @@ const MyProject = () => {
     navigate(`/industry/projects/${project.id}/update`);
   };
 
-  const visibleProjects = projects;
-  const tabCounts = { 'All Projects': projects.length };
+  const goToDetails = (project) => {
+    navigate(`/industry/projects/${project.organizationWorkId}/details`);
+  };
+
+  const completedProjects = projects.filter(
+    (project) => project.status === 'Completed'
+  );
+  const activeProjects = projects.filter(
+    (project) => project.status !== 'Completed'
+  );
+  const visibleProjects =
+    activeTab === 'Completed' ? completedProjects : activeProjects;
+  const tabCounts = {
+    'All Projects': activeProjects.length,
+    Completed: completedProjects.length,
+  };
 
   return (
     <div className="h-screen flex bg-gray-50 overflow-hidden">
@@ -173,7 +192,12 @@ const MyProject = () => {
                 {tabs.map((tab) => (
                   <button
                     key={tab}
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => {
+                      setActiveTab(tab);
+                      const tabProjects = tab === 'Completed' ? completedProjects : activeProjects;
+                      setSelected(tabProjects[0] || null);
+                      setPage(1);
+                    }}
                     className={`flex items-center gap-2 pb-3 text-sm font-medium border-b-2 -mb-px ${
                       activeTab === tab
                         ? 'text-green-800 border-green-800'
@@ -251,7 +275,9 @@ const MyProject = () => {
                     ) : visibleProjects.length === 0 ? (
                       <tr>
                         <td colSpan="7" className="py-8 text-center text-gray-500">
-                          You have not acquired any projects yet.
+                          {activeTab === 'Completed'
+                            ? 'No projects have been marked as completed yet.'
+                            : 'You have not acquired any projects yet.'}
                         </td>
                       </tr>
                     ) : visibleProjects.map((p) => {
@@ -291,11 +317,15 @@ const MyProject = () => {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                goToUpdate(p);
+                                if (p.status === 'Completed') {
+                                  goToDetails(p);
+                                } else {
+                                  goToUpdate(p);
+                                }
                               }}
                               className="bg-green-900 hover:bg-green-950 text-white text-xs font-medium px-3 py-1.5 rounded-md flex items-center gap-1 whitespace-nowrap"
                             >
-                              Update ›
+                              {p.status === 'Completed' ? 'Details ›' : 'Update ›'}
                             </button>
                           </td>
                         </tr>
@@ -388,12 +418,14 @@ const MyProject = () => {
                 <p className="text-xs text-green-800 mt-2 leading-relaxed">{selected.description}</p>
               </div>
 
-              <button
-                onClick={() => goToUpdate(selected)}
-                className="w-full bg-green-900 hover:bg-green-950 text-white text-sm font-medium py-2.5 rounded-md mt-6 flex items-center justify-center gap-2"
-              >
-                <Send className="w-4 h-4" /> Update
-              </button>
+              {selected.status !== 'Completed' && (
+                <button
+                  onClick={() => goToUpdate(selected)}
+                  className="w-full bg-green-900 hover:bg-green-950 text-white text-sm font-medium py-2.5 rounded-md mt-6 flex items-center justify-center gap-2"
+                >
+                  <Send className="w-4 h-4" /> Update
+                </button>
+              )}
             </aside>
           )}
         </div>
