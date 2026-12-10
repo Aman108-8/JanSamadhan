@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import in.AY.JS.Backend.Industry.Service.OrganizationService;
 import in.AY.JS.Backend.Problem.Payload.ProblemDto;
 import in.AY.JS.Backend.Problem.Payload.ProblemReportDto;
+import in.AY.JS.Backend.Problem.Payload.ProjectTrackingDto;
 import in.AY.JS.Backend.Problem.Service.ProblemService;
 
 @RestController
@@ -24,6 +26,9 @@ public class ProblemController {
 
     @Autowired
     private ProblemService problemService;
+    
+    @Autowired
+    private OrganizationService organizationService;
 
     @PostMapping("/user/{userId}")
     public ResponseEntity<ProblemDto> createProblem(
@@ -93,7 +98,6 @@ public class ProblemController {
         );
     }
 
-
     /*
      * Delete master problem.
      *
@@ -108,5 +112,11 @@ public class ProblemController {
         problemService.deleteProblem(problemId);
 
         return ResponseEntity.noContent().build();
+    }
+    
+    //government project-tracking
+    @GetMapping("/government/project-tracking")
+    public List<ProjectTrackingDto> getAllProjectsForGovernment() {
+        return organizationService.getAllProjectsForGovernment();
     }
 }

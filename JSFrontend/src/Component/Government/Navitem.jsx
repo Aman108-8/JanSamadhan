@@ -11,7 +11,7 @@ const Navitem = () => {
     { label: 'Challenges', icon: Flag },
     { label: 'Solver Matching', icon: Users, path: '/government/solver-matching' },
     { label: 'Assignments', icon: ClipboardList },
-    { label: 'Progress Monitoring', icon: Activity },
+    { label: 'Progress Monitoring', icon: Activity, path: '/government/progress-monitoring' },
     { label: 'Impact', icon: BarChart3 },
     { label: 'Notifications', icon: Bell },
     { label: 'Settings', icon: Settings },

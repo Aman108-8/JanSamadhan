@@ -20,7 +20,6 @@ public class ProblemCategoryImpl implements ProblemCategoryService {
     @Autowired
     private ModelMapper mm;
 
-
     @Override
     public List<ProblemCategoryDto> getAllCategories() {
 

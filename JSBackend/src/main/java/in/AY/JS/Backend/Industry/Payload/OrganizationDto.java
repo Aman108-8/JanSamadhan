@@ -1,22 +1,17 @@
-package in.AY.JS.Backend.Industry.Payload;
+package in.AY.JS.Backend.Industry.payload;
 
-import jakarta.persistence.Column;
 
 public class OrganizationDto 
 {
 	private int id;
+    
+    private String companyName;
 
-    private String orgName;
+    private String email;
 
-    private String orgType;
-
-    private String orgEmail;
-
-    private String orgPhoneNo;
-
-    private String orgWebsite;
-
-    private Integer orgYear;
+    private String password;
+    
+    private Long organizationWorkId;
 
 	public int getId() {
 		return id;
@@ -26,52 +21,37 @@ public class OrganizationDto
 		this.id = id;
 	}
 
-	public String getOrgName() {
-		return orgName;
+	public String getCompanyName() {
+		return companyName;
 	}
 
-	public void setOrgName(String orgName) {
-		this.orgName = orgName;
+	public void setCompanyName(String companyName) {
+		this.companyName = companyName;
 	}
 
-	public String getOrgType() {
-		return orgType;
+	public String getEmail() {
+		return email;
 	}
 
-	public void setOrgType(String orgType) {
-		this.orgType = orgType;
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
-	public String getOrgEmail() {
-		return orgEmail;
+	public String getPassword() {
+		return password;
 	}
 
-	public void setOrgEmail(String orgEmail) {
-		this.orgEmail = orgEmail;
+	public void setPassword(String password) {
+		this.password = password;
 	}
 
-	public String getOrgPhoneNo() {
-		return orgPhoneNo;
+	public Long getOrganizationWorkId() {
+		return organizationWorkId;
 	}
 
-	public void setOrgPhoneNo(String orgPhoneNo) {
-		this.orgPhoneNo = orgPhoneNo;
+	public void setOrganizationWorkId(Long organizationWorkId) {
+		this.organizationWorkId = organizationWorkId;
 	}
-
-	public String getOrgWebsite() {
-		return orgWebsite;
-	}
-
-	public void setOrgWebsite(String orgWebsite) {
-		this.orgWebsite = orgWebsite;
-	}
-
-	public Integer getOrgYear() {
-		return orgYear;
-	}
-
-	public void setOrgYear(Integer orgYear) {
-		this.orgYear = orgYear;
-	}
-    
+	
+	
 }

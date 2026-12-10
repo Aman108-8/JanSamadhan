@@ -7,15 +7,18 @@ import RProblem from './Component/Citizen/RProblem'
 import Mproblem from './Component/Citizen/Mproblem'
 import Uploading from './Component/Citizen/Uploading'
 import ExploreProblem from './Component/Citizen/ExploreProblem'
+
 import Dashboard from './Component/Government/Dashboard'
 import GovernmentRProblem from './Component/Government/RProblem'
 import SMatching from './Component/Government/SMatching'
-import IndustryAuthForm from './Component/Indestry/IndustryAuthForm'
-import IndustryRegistration from './Component/Indestry/IndustryRegistration'
+import ProgressMonitoring from './Component/Government/ProjectTracking'
+import AssignmentDetails from './Component/Government/AssignmentDetails'
+
 import IndustryDashboard from './Component/Indestry/IndustryDashboard'
 import Explore from './Component/Indestry/Explore'
 import MyProject from './Component/Indestry/MyProject'
 import UpdateProject from './Component/Indestry/UpdateProject'
+import IndustryAuthPage from './Component/Indestry/IndustryAuthPage'
 function App() {
   return (
     <BrowserRouter>
@@ -81,6 +84,21 @@ function App() {
           element={<SMatching />}
         />
 
+        <Route
+          path="/government/progress-monitoring"
+          element={<ProgressMonitoring/>}
+        />
+
+        <Route
+          path="/government/project-tracking"
+          element={<ProgressMonitoring />}
+        />
+
+        <Route
+          path="/government/project-tracking/:projectId"
+          element={<AssignmentDetails />}
+        />
+
 
         {/* Industry */}
         <Route
@@ -90,12 +108,7 @@ function App() {
         
         <Route
           path="/Industry/login"
-          element={<IndustryAuthForm />}
-        />
-
-        <Route
-          path="/Industry/Register"
-          element={<IndustryRegistration />}
+          element={<IndustryAuthPage />}
         />
 
         <Route

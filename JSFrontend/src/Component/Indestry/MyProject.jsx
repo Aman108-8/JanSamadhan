@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -12,16 +12,13 @@ import {
   HeartPulse,
   Leaf,
   Calendar,
-  CalendarCheck,
-  TrendingUp,
   ClipboardList,
-  CheckCircle2,
-  Circle,
   ChevronDown,
   Send,
   X,
 } from 'lucide-react';
 import Navitem from './Component/Navitem'; // adjust path to wherever Navitem.jsx lives
+import { getAllProjects } from './Config/publicApi';
 
 const categoryIcons = {
   Infrastructure: Building2,
@@ -33,175 +30,95 @@ const categoryIcons = {
 };
 
 const statusStyles = {
-  Ongoing: 'bg-green-50 text-green-700',
-  'In Progress': 'bg-blue-50 text-blue-600',
-  'On Hold': 'bg-amber-50 text-amber-600',
+  Acquired: 'bg-green-50 text-green-700',
 };
 
-const tabs = ['All Projects', 'Ongoing', 'In Progress', 'On Hold'];
+const tabs = ['All Projects'];
 
-const projects = [
-  {
-    id: 'P-1024',
-    name: 'Road Repair Project',
-    org: 'ABC Infra Ltd.',
-    problem: 'Damaged Rural Road',
-    location: 'Khunti',
-    region: 'Jharkhand',
-    category: 'Infrastructure',
-    progress: 70,
-    status: 'Ongoing',
-    image: 'https://images.unsplash.com/photo-1545459702-9d3e3b0cb9a6?w=600&q=80',
-    description:
-      'Repair and upgrade the damaged rural road connecting Village X to the nearby market to improve accessibility, especially during the rainy season.',
-    startDate: '10 Sep 2026',
-    expectedCompletion: '30 Nov 2026',
-    problemDetails:
-      'Damaged road with multiple potholes and water logging issues. Affects daily commute and transport of local goods.',
-    nextSteps: [
-      { label: 'Site inspection completed', done: true },
-      { label: 'Design proposal submitted', done: true },
-      { label: 'Awaiting government approval', done: false },
-    ],
-  },
-  {
-    id: 'P-1023',
-    name: 'Water Supply Upgrade',
-    org: 'GreenBuild Pvt. Ltd.',
-    problem: 'Village Water Supply Issue',
-    location: 'Ranchi',
-    region: 'Jharkhand',
-    category: 'Water & Sanitation',
-    progress: 40,
-    status: 'In Progress',
-    image: 'https://images.unsplash.com/photo-1541252260730-0412e8e2108e?w=600&q=80',
-    description:
-      'Upgrade the village water supply network to ensure consistent access to clean water for all households in the ward.',
-    startDate: '02 Sep 2026',
-    expectedCompletion: '15 Dec 2026',
-    problemDetails:
-      'Irregular and insufficient water supply affecting daily household needs across the ward.',
-    nextSteps: [
-      { label: 'Site survey completed', done: true },
-      { label: 'Material procurement', done: false },
-      { label: 'Pipeline installation', done: false },
-    ],
-  },
-  {
-    id: 'P-1022',
-    name: 'Solar Street Lights',
-    org: 'SunBright Energy',
-    problem: 'Street Lighting Problem',
-    location: 'Dumka',
-    region: 'Jharkhand',
-    category: 'Electricity',
-    progress: 90,
-    status: 'Ongoing',
-    image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600&q=80',
-    description:
-      'Install solar-powered street lights along Main Road to improve safety and visibility during night hours.',
-    startDate: '15 Aug 2026',
-    expectedCompletion: '10 Oct 2026',
-    problemDetails:
-      'Non-functional street lights for over a month creating safety concerns for residents at night.',
-    nextSteps: [
-      { label: 'Poles installed', done: true },
-      { label: 'Solar panels mounted', done: true },
-      { label: 'Final commissioning', done: false },
-    ],
-  },
-  {
-    id: 'P-1021',
-    name: 'Farm Land Development',
-    org: 'AgriTech Solutions',
-    problem: 'Agricultural Land Issue',
-    location: 'Godda',
-    region: 'Jharkhand',
-    category: 'Agriculture',
-    progress: 60,
-    status: 'In Progress',
-    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80',
-    description:
-      'Improve soil quality and irrigation access for farmers in Kail Tola affected by land degradation.',
-    startDate: '20 Aug 2026',
-    expectedCompletion: '05 Dec 2026',
-    problemDetails:
-      'Soil degradation affecting crop yield across the region, impacting several farming families.',
-    nextSteps: [
-      { label: 'Soil testing completed', done: true },
-      { label: 'Treatment plan approved', done: false },
-      { label: 'Field implementation', done: false },
-    ],
-  },
-  {
-    id: 'P-1020',
-    name: 'Health Center Upgrade',
-    org: 'MedLife Pvt. Ltd.',
-    problem: 'Healthcare Facility Improvement',
-    location: 'Chatra',
-    region: 'Jharkhand',
-    category: 'Healthcare',
-    progress: 30,
-    status: 'Ongoing',
-    image: 'https://images.unsplash.com/photo-1587351021355-a479a299d2f9?w=600&q=80',
-    description:
-      'Equip the primary health center in Block A with essential medical equipment and staffing support.',
-    startDate: '05 Sep 2026',
-    expectedCompletion: '20 Jan 2027',
-    problemDetails:
-      'The health center lacks basic medical equipment and has had no resident doctor for two months.',
-    nextSteps: [
-      { label: 'Needs assessment completed', done: true },
-      { label: 'Equipment sourcing', done: false },
-      { label: 'Staff recruitment', done: false },
-    ],
-  },
-  {
-    id: 'P-1019',
-    name: 'Waste Management System',
-    org: 'EcoCare Ltd.',
-    problem: 'Waste Management Issue',
-    location: 'Hazaribagh',
-    region: 'Jharkhand',
-    category: 'Environment',
-    progress: 20,
-    status: 'In Progress',
-    image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&q=80',
-    description:
-      'Set up a structured waste collection and disposal system for the Market Area to resolve ongoing sanitation issues.',
-    startDate: '25 Sep 2026',
-    expectedCompletion: '28 Feb 2027',
-    problemDetails:
-      'Uncollected waste piling up for weeks, creating sanitation and health hazards for vendors and shoppers.',
-    nextSteps: [
-      { label: 'Site assessment completed', done: true },
-      { label: 'Vendor selection', done: false },
-      { label: 'Collection system setup', done: false },
-    ],
-  },
-];
-
-const tabCounts = {
-  'All Projects': projects.length,
-  Ongoing: projects.filter((p) => p.status === 'Ongoing').length,
-  'In Progress': projects.filter((p) => p.status === 'In Progress').length,
-  'On Hold': projects.filter((p) => p.status === 'On Hold').length,
+const formatDate = (value) => {
+  if (!value) return 'Not available';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Not available' : date.toLocaleDateString();
 };
+
+const toProjectViewModel = (problem, companyName) => ({
+  id: problem.id,
+  name: problem.title,
+  org: companyName,
+  problem: problem.description || 'No description provided.',
+  location: [problem.village, problem.block, problem.district].filter(Boolean).join(', ') || 'Location not provided',
+  category:
+    typeof problem.category === 'string'
+      ? problem.category
+      : problem.category?.name || 'Uncategorized',
+  status: 'Acquired',
+  description: problem.description || 'No description provided.',
+  createdAt: formatDate(problem.createdAt),
+});
 
 const MyProject = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('All Projects');
-  const [selected, setSelected] = useState(projects[0]);
+  const [projects, setProjects] = useState([]);
+  const [selected, setSelected] = useState(null);
   const [page, setPage] = useState(1);
-  const [stepsOpen, setStepsOpen] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [companyName, setCompanyName] = useState('Industry Partner');
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadProjects = async () => {
+      try {
+        let organization;
+        try {
+          organization = JSON.parse(localStorage.getItem('organization') || 'null');
+        } catch {
+          throw new Error('Your saved organization session is invalid. Please sign in again.');
+        }
+
+        if (!organization?.id) {
+          throw new Error('Please sign in as an organization to view your projects.');
+        }
+
+        const { data } = await getAllProjects(organization.id);
+        if (!Array.isArray(data)) {
+          throw new Error('The server returned an invalid project list.');
+        }
+
+        const assignedProjects = data.map((problem) =>
+          toProjectViewModel(problem, organization.companyName || 'Your company')
+        );
+        if (!cancelled) {
+          setCompanyName(organization.companyName || 'Industry Partner');
+          setProjects(assignedProjects);
+          setSelected(assignedProjects[0] || null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          const responseData = error?.response?.data;
+          const message = typeof responseData === 'string' ? responseData : responseData?.message;
+          setLoadError(message || error.message || 'Unable to load your projects. Please try again.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadProjects();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Adjust this route to wherever UpdateProject.jsx is actually mounted.
   const goToUpdate = (project) => {
     navigate(`/industry/projects/${project.id}/update`);
   };
 
-  const visibleProjects =
-    activeTab === 'All Projects' ? projects : projects.filter((p) => p.status === activeTab);
+  const visibleProjects = projects;
+  const tabCounts = { 'All Projects': projects.length };
 
   return (
     <div className="h-screen flex bg-gray-50 overflow-hidden">
@@ -228,7 +145,7 @@ const MyProject = () => {
                 <User className="w-4 h-4 text-gray-500" />
               </div>
               <div className="leading-tight">
-                <p className="text-sm font-medium text-gray-800">Ramesh Singh</p>
+                <p className="text-sm font-medium text-gray-800">{companyName}</p>
                 <p className="text-[10px] text-gray-400">Industry Partner</p>
               </div>
             </div>
@@ -246,8 +163,7 @@ const MyProject = () => {
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">My Projects</h1>
                   <p className="text-sm text-gray-500 mt-1">
-                    Track your active projects, monitor progress and view updates. Your contributions
-                    are making a difference.
+                    Track your active projects and view updates. Your contributions are making a difference.
                   </p>
                 </div>
               </div>
@@ -315,13 +231,30 @@ const MyProject = () => {
                       <th className="pb-2 font-medium pr-4">Problem/Challenge</th>
                       <th className="pb-2 font-medium pr-4">Location</th>
                       <th className="pb-2 font-medium pr-4">Category</th>
-                      <th className="pb-2 font-medium pr-4">Progress</th>
                       <th className="pb-2 font-medium pr-4">Status</th>
                       <th className="pb-2 font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleProjects.map((p) => {
+                    {loading ? (
+                      <tr>
+                        <td colSpan="7" className="py-8 text-center text-gray-500">
+                          Loading your acquired projects...
+                        </td>
+                      </tr>
+                    ) : loadError ? (
+                      <tr>
+                        <td colSpan="7" className="py-8 text-center text-red-600" role="alert">
+                          {loadError}
+                        </td>
+                      </tr>
+                    ) : visibleProjects.length === 0 ? (
+                      <tr>
+                        <td colSpan="7" className="py-8 text-center text-gray-500">
+                          You have not acquired any projects yet.
+                        </td>
+                      </tr>
+                    ) : visibleProjects.map((p) => {
                       const CatIcon = categoryIcons[p.category] || Building2;
                       const isActive = selected?.id === p.id;
                       return (
@@ -332,7 +265,7 @@ const MyProject = () => {
                             isActive ? 'bg-green-50/60' : 'hover:bg-gray-50'
                           }`}
                         >
-                          <td className="py-3 pr-4 text-gray-500 align-top">{p.id}</td>
+                          <td className="py-3 pr-4 text-gray-500 align-top">P-{p.id}</td>
                           <td className="py-3 pr-4 align-top">
                             <p className="text-gray-800 font-medium">{p.name}</p>
                             <p className="text-[11px] text-gray-400">By {p.org}</p>
@@ -342,22 +275,12 @@ const MyProject = () => {
                             <p className="text-gray-600 flex items-center gap-1">
                               <MapPin className="w-3 h-3 text-gray-400" /> {p.location}
                             </p>
-                            <p className="text-[11px] text-gray-400 ml-4">{p.region}</p>
                           </td>
                           <td className="py-3 pr-4 text-gray-600 align-top">
                             <span className="flex items-center gap-1.5">
                               <CatIcon className="w-3.5 h-3.5 text-gray-400" />
                               {p.category}
                             </span>
-                          </td>
-                          <td className="py-3 pr-4 align-top w-32">
-                            <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
-                              <span>{p.progress}%</span>
-                              <span>{p.progress}%</span>
-                            </div>
-                            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                              <div className="h-full bg-green-600 rounded-full" style={{ width: `${p.progress}%` }} />
-                            </div>
                           </td>
                           <td className="py-3 pr-4 align-top">
                             <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${statusStyles[p.status]}`}>
@@ -422,17 +345,18 @@ const MyProject = () => {
               </div>
 
               <div className="rounded-xl overflow-hidden relative -mt-2">
-                <img src={selected.image} alt={selected.name} className="w-full h-36 object-cover" />
+                <div className="w-full h-36 bg-gradient-to-br from-green-100 to-emerald-200 flex items-center justify-center">
+                  <Building2 className="w-12 h-12 text-green-800" />
+                </div>
                 <span className={`absolute top-2 right-2 text-xs font-medium px-2.5 py-1 rounded-full bg-white/95 ${
-                  selected.status === 'Ongoing' ? 'text-green-700' : 'text-blue-600'
+                  statusStyles[selected.status]
                 }`}>
                   {selected.status}
                 </span>
               </div>
 
               <h2 className="text-lg font-bold text-gray-900 mt-3">{selected.name}</h2>
-              <p className="text-xs text-gray-400">{selected.id}</p>
-              <p className="text-sm text-gray-600 mt-2 leading-relaxed">{selected.description}</p>
+              <p className="text-xs text-gray-400">P-{selected.id}</p>
 
               <div className="mt-4 space-y-3 text-sm">
                 <div className="flex items-center justify-between">
@@ -446,34 +370,14 @@ const MyProject = () => {
                     <MapPin className="w-3.5 h-3.5" /> Location
                   </span>
                   <span className="text-gray-800 font-medium">
-                    {selected.location}, {selected.region}
+                    {selected.location}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-gray-400">
-                    <Calendar className="w-3.5 h-3.5" /> Start Date
+                    <Calendar className="w-3.5 h-3.5" /> Created
                   </span>
-                  <span className="text-gray-800 font-medium">{selected.startDate}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-gray-400">
-                    <CalendarCheck className="w-3.5 h-3.5" /> Expected Completion
-                  </span>
-                  <span className="text-gray-800 font-medium">{selected.expectedCompletion}</span>
-                </div>
-                <div>
-                  <span className="flex items-center gap-2 text-gray-400 mb-1">
-                    <TrendingUp className="w-3.5 h-3.5" /> Progress
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-green-600 rounded-full"
-                        style={{ width: `${selected.progress}%` }}
-                      />
-                    </div>
-                    <span className="text-xs font-medium text-gray-700">{selected.progress}%</span>
-                  </div>
+                  <span className="text-gray-800 font-medium">{selected.createdAt}</span>
                 </div>
               </div>
 
@@ -481,34 +385,7 @@ const MyProject = () => {
                 <p className="text-sm font-semibold text-green-900 flex items-center gap-2">
                   <ClipboardList className="w-4 h-4" /> Problem Details
                 </p>
-                <p className="text-xs text-green-800 mt-2 leading-relaxed">{selected.problemDetails}</p>
-              </div>
-
-              <div className="mt-5">
-                <button
-                  type="button"
-                  onClick={() => setStepsOpen((v) => !v)}
-                  className="w-full flex items-center justify-between text-sm font-semibold text-gray-800"
-                >
-                  <span className="flex items-center gap-2">
-                    <ClipboardList className="w-4 h-4 text-gray-500" /> Next Steps
-                  </span>
-                  <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${stepsOpen ? 'rotate-180' : ''}`} />
-                </button>
-                {stepsOpen && (
-                  <div className="mt-3 space-y-2.5">
-                    {selected.nextSteps.map((step) => (
-                      <div key={step.label} className="flex items-center gap-2 text-sm">
-                        {step.done ? (
-                          <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                        ) : (
-                          <Circle className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                        )}
-                        <span className={step.done ? 'text-gray-700' : 'text-gray-500'}>{step.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <p className="text-xs text-green-800 mt-2 leading-relaxed">{selected.description}</p>
               </div>
 
               <button

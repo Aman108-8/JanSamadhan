@@ -4,8 +4,6 @@ import java.util.List;
 
 import in.AY.JS.Backend.Citizen.Payload.UserDto;
 
-
-
 public interface UserService 
 {
 	UserDto registerNewUser(UserDto user);

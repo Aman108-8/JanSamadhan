@@ -28,5 +28,5 @@ export const uploadProblemMedia = (reportId, file) => {
     const formData = new FormData();
     formData.append("file", file);
 
-        return httpClient.post(`/api/problem-reports/${reportId}/images`, formData);
+    return httpClient.post(`/api/problem-reports/${reportId}/images`, formData);
 }

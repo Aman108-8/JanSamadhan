@@ -4,12 +4,20 @@ export const getAllProblems = () => {
     return httpClient.get("/api/problems");
 }
 
+export const getAllProjectsForGovernment = () => {
+    return httpClient.get("/api/problems/government/project-tracking");
+}
+
 export const getProblemReportImages = (reportId) => {
     return httpClient.get(`/api/problem-reports/${reportId}/images`);
 };
 
 export const getProblemImageUrl = (imageName) => {
     return `${httpClient.defaults.baseURL}/api/problem-reports/file/${encodeURIComponent(imageName)}`;
+};
+
+export const getOrganizationImageUrl = (imageName) => {
+    return `${httpClient.defaults.baseURL}/industry/organization/images/${encodeURIComponent(imageName)}`;
 };
 
 // Update problem status

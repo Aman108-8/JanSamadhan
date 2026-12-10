@@ -41,8 +41,11 @@ public class Problem {
 
     @Column
     private String village;
+    
+    @Column
+    private boolean acquired = false;
 
-    /*
+   	/*
      * Common/master problem description.
      * Individual citizen descriptions live in ProblemReport (if/when added there).
      */
@@ -186,4 +189,12 @@ public class Problem {
         reports.add(report);
         report.setProblem(this);
     }
+    
+    public boolean isAcquired() {
+		return acquired;
+	}
+
+	public void setAcquired(boolean acquired) {
+		this.acquired = acquired;
+	}
 }

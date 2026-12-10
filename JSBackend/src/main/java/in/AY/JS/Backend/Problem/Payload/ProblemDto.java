@@ -15,6 +15,9 @@ public class ProblemDto {
     private String district;
     private String block;
     private String village;
+    private boolean acquired;
+    private Long organizationWorkId;
+    private boolean completed;
     private String description;
     private String address;
     private Double latitude;
@@ -100,5 +103,22 @@ public class ProblemDto {
 	public void setReports(List<ProblemReportDto> reports) {
 		this.reports = reports;
 	}
-
+	public boolean isAcquired() {
+		return acquired;
+	}
+	public void setAcquired(boolean acquired) {
+		this.acquired = acquired;
+	}
+	public Long getOrganizationWorkId() {
+		return organizationWorkId;
+	}
+	public void setOrganizationWorkId(Long organizationWorkId) {
+		this.organizationWorkId = organizationWorkId;
+	}
+	public boolean isCompleted() {
+		return completed;
+	}
+	public void setCompleted(boolean completed) {
+		this.completed = completed;
+	}
 }
